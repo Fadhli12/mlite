@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mlite_api
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    env_file:
+      - ../.env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - mlite_net
+
+  db:
+    image: mysql:8.0
+    container_name: mlite_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQLPASSWORD:-secret}
+      MYSQL_DATABASE: ${MYSQLDATABASE:-mlite_dev}
+      MYSQL_USER: ${MYSQLUSER:-mlite}
+      MYSQL_PASSWORD: ${MYSQLPASSWORD:-secret}
+    ports:
+      - "${MYSQLPORT:-3306}:3306"
+    volumes:
+      - mlite_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQLPASSWORD:-secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - mlite_net
+
+volumes:
+  mlite_db_data:
+    driver: local
+
+networks:
+  mlite_net:
+    driver: bridge

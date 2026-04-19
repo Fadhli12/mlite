@@ -1,0 +1,4117 @@
+{
+  "info": {
+    "name": "mLITE API",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "mLITE Go API - Lightweight RESTful API for health information system (SIM Kesehatan). Provides endpoints for patient management, registration, clinical workflows, laboratory, radiology, pharmacy, BPJS integration, and more.\n\n**Authentication:**\n- Use `/api/v1/auth/login` to obtain JWT token\n- Include `Authorization: Bearer <token>` header for protected endpoints\n\n**Base URL:** Set via `baseUrl` variable (default: http://localhost:8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "description": "Health check endpoints for monitoring and readiness probes",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Basic health check endpoint"
+          }
+        },
+        {
+          "name": "Ready Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["ready"]
+            },
+            "description": "Readiness probe - checks if service is ready to accept traffic"
+          }
+        },
+        {
+          "name": "Liveness Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/live",
+              "host": ["{{baseUrl}}"],
+              "path": ["live"]
+            },
+            "description": "Liveness probe - checks if service is alive"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "User authentication and token management",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    var response = pm.response.json();",
+                  "    pm.collectionVariables.set('token', response.access_token || response.data?.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Authenticate user and obtain JWT access/refresh tokens"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            },
+            "description": "Logout user and invalidate token"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    var response = pm.response.json();",
+                  "    pm.collectionVariables.set('token', response.access_token || response.data?.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"<your_refresh_token>\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            },
+            "description": "Refresh access token using refresh token"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            },
+            "description": "Get current authenticated user profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Profile",
+      "description": "User profile management (authenticated)",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "user", "profile"]
+            },
+            "description": "Get user profile details"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "user", "profile"]
+            },
+            "description": "Update user profile"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"admin\",\n  \"new_password\": \"newSecurePassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "user", "password"]
+            },
+            "description": "Change user password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "Administrative operations (admin role required)",
+      "item": [
+        {
+          "name": "Users",
+          "description": "User management",
+          "item": [
+            {
+              "name": "List Users",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "users"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List all users with pagination"
+              }
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"newuser\",\n  \"password\": \"securePassword123\",\n  \"name\": \"New User\",\n  \"email\": \"newuser@example.com\",\n  \"role\": \"user\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "users"]
+                },
+                "description": "Create a new user"
+              }
+            },
+            {
+              "name": "Get User",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "users", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Get user by ID"
+              }
+            },
+            {
+              "name": "Update User",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated@example.com\",\n  \"role\": \"admin\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "users", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Update user by ID"
+              }
+            },
+            {
+              "name": "Delete User",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "users", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Soft delete user by ID"
+              }
+            },
+            {
+              "name": "Restore User",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users/:id/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "users", ":id", "restore"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Restore deleted user by ID"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modules",
+          "description": "Module/plugin management",
+          "item": [
+            {
+              "name": "List Modules",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/modules",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "modules"]
+                },
+                "description": "List all available modules/plugins"
+              }
+            },
+            {
+              "name": "Get Module",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/modules/:name",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "modules", ":name"],
+                  "variable": [
+                    {
+                      "key": "name",
+                      "value": "dashboard"
+                    }
+                  ]
+                },
+                "description": "Get module details by name"
+              }
+            },
+            {
+              "name": "Enable Module",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/modules/:name/enable",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "modules", ":name", "enable"],
+                  "variable": [
+                    {
+                      "key": "name",
+                      "value": "dashboard"
+                    }
+                  ]
+                },
+                "description": "Enable a module"
+              }
+            },
+            {
+              "name": "Disable Module",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/modules/:name/disable",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "modules", ":name", "disable"],
+                  "variable": [
+                    {
+                      "key": "name",
+                      "value": "dashboard"
+                    }
+                  ]
+                },
+                "description": "Disable a module"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Settings",
+          "description": "System settings management",
+          "item": [
+            {
+              "name": "Get Settings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "settings"]
+                },
+                "description": "Get all system settings"
+              }
+            },
+            {
+              "name": "Update Settings",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"app_name\": \"mLITE Clinic\",\n  \"app_version\": \"1.0.0\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "settings"]
+                },
+                "description": "Update system settings"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Audit Logs",
+          "description": "Activity audit trail",
+          "item": [
+            {
+              "name": "List Audit Logs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/audit-logs?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "audit-logs"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List audit logs with pagination"
+              }
+            },
+            {
+              "name": "Get Audit Log",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/audit-logs/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "audit-logs", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Get audit log details"
+              }
+            },
+            {
+              "name": "Get Audit Stats",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/audit-logs/stats",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "audit-logs", "stats"]
+                },
+                "description": "Get audit log statistics"
+              }
+            },
+            {
+              "name": "Get Entity Audit Logs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/audit-logs/entity/:entity/:entity_id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "audit-logs", "entity", ":entity", ":entity_id"],
+                  "variable": [
+                    {
+                      "key": "entity",
+                      "value": "patients"
+                    },
+                    {
+                      "key": "entity_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Get audit logs for specific entity"
+              }
+            },
+            {
+              "name": "Get User Audit Logs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/audit-logs/user/:user_id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admin", "audit-logs", "user", ":user_id"],
+                  "variable": [
+                    {
+                      "key": "user_id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Get audit logs for specific user"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "description": "Patient management",
+      "item": [
+        {
+          "name": "List Patients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients?page=1&limit=20&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "List patients with pagination and search"
+          }
+        },
+        {
+          "name": "Create Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_rkm_medis\": \"\",\n  \"nm_pasien\": \"John Doe\",\n  \"jk\": \"L\",\n  \"tgl_lahir\": \"1990-01-15\",\n  \"alamat\": \"Jl. Sudirman No. 123\",\n  \"no_tlp\": \"08123456789\",\n  \"email\": \"john@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients"]
+            },
+            "description": "Create a new patient record"
+          }
+        },
+        {
+          "name": "Generate Patient ID",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/generate-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients", "generate-id"]
+            },
+            "description": "Generate a new patient ID"
+          }
+        },
+        {
+          "name": "Get Patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/:noRkmMedis",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients", ":noRkmMedis"],
+              "variable": [
+                {
+                  "key": "noRkmMedis",
+                  "value": "000001"
+                }
+              ]
+            },
+            "description": "Get patient by medical record number"
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nm_pasien\": \"John Doe Updated\",\n  \"alamat\": \"Jl. Thamrin No. 456\",\n  \"no_tlp\": \"08123456789\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/:noRkmMedis",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients", ":noRkmMedis"],
+              "variable": [
+                {
+                  "key": "noRkmMedis",
+                  "value": "000001"
+                }
+              ]
+            },
+            "description": "Update patient record"
+          }
+        },
+        {
+          "name": "Delete Patient",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/:noRkmMedis",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients", ":noRkmMedis"],
+              "variable": [
+                {
+                  "key": "noRkmMedis",
+                  "value": "000001"
+                }
+              ]
+            },
+            "description": "Soft delete patient record"
+          }
+        },
+        {
+          "name": "Restore Patient",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/:noRkmMedis/restore",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients", ":noRkmMedis", "restore"],
+              "variable": [
+                {
+                  "key": "noRkmMedis",
+                  "value": "000001"
+                }
+              ]
+            },
+            "description": "Restore deleted patient record"
+          }
+        },
+        {
+          "name": "Get Patient History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/:noRkmMedis/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patients", ":noRkmMedis", "history"],
+              "variable": [
+                {
+                  "key": "noRkmMedis",
+                  "value": "000001"
+                }
+              ]
+            },
+            "description": "Get patient visit history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registration",
+      "description": "Patient registration and visit scheduling",
+      "item": [
+        {
+          "name": "List Registrations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations?page=1&limit=20&status=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "List registrations with pagination"
+          }
+        },
+        {
+          "name": "Create Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_rawat\": \"\",\n  \"no_rkm_medis\": \"000001\",\n  \"kd_poli\": \"POL001\",\n  \"kd_dokter\": \"DOK001\",\n  \"tgl_registrasi\": \"2024-01-15\",\n  \"jam_reg\": \"08:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations"]
+            },
+            "description": "Create new registration"
+          }
+        },
+        {
+          "name": "Generate Visit Number",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations/generate-number",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations", "generate-number"]
+            },
+            "description": "Generate visit number"
+          }
+        },
+        {
+          "name": "Get Registration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations/:noRawat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations", ":noRawat"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Get registration details"
+          }
+        },
+        {
+          "name": "Update Registration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kd_poli\": \"POL002\",\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations/:noRawat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations", ":noRawat"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Update registration"
+          }
+        },
+        {
+          "name": "Delete Registration",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations/:noRawat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations", ":noRawat"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Delete registration"
+          }
+        },
+        {
+          "name": "Restore Registration",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/registrations/:noRawat/restore",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "registrations", ":noRawat", "restore"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Restore deleted registration"
+          }
+        },
+        {
+          "name": "List Doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "doctors"]
+            },
+            "description": "List all doctors"
+          }
+        },
+        {
+          "name": "List Polikliniks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/polikliniks",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "polikliniks"]
+            },
+            "description": "List all polikliniks (clinics)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outpatient Records",
+      "description": "Outpatient/visit medical records (SOAP notes)",
+      "item": [
+        {
+          "name": "List Outpatients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List outpatient records"
+          }
+        },
+        {
+          "name": "Create Outpatient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_rawat\": \"2024-01-001\",\n  \"suhu_tubuh\": 36.5,\n  \"tensi\": \"120/80\",\n  \"nadi\": 80,\n  \"respirasi\": 20,\n  \"tinggi\": 170,\n  \"berat\": 70,\n  \"keluhan\": \"Demam dan batuk\",\n  \"pemeriksaan\": \"Pemeriksaan fisik\",\n  \"penilaian\": \"Diagnosa awal\",\n  \"rencana\": \"Pengobatan dan observasi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients"]
+            },
+            "description": "Create outpatient SOAP record"
+          }
+        },
+        {
+          "name": "Get Outpatient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/:noRawat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", ":noRawat"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Get outpatient record details"
+          }
+        },
+        {
+          "name": "Update Outpatient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keluhan\": \"Demam dan batuk berkurang\",\n  \"pemeriksaan\": \"Pemeriksaan fisik lanjutan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/:noRawat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", ":noRawat"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Update outpatient record"
+          }
+        },
+        {
+          "name": "Delete Outpatient",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/:noRawat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", ":noRawat"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Delete outpatient record"
+          }
+        },
+        {
+          "name": "Get Diagnoses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/:noRawat/diagnoses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", ":noRawat", "diagnoses"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Get diagnoses for outpatient visit"
+          }
+        },
+        {
+          "name": "Create Diagnosis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_rawat\": \"2024-01-001\",\n  \"kd_penyakit\": \"A09.9\",\n  \"status\": \"Utama\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/diagnoses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", "diagnoses"]
+            },
+            "description": "Add diagnosis to outpatient visit"
+          }
+        },
+        {
+          "name": "Delete Diagnosis",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/:noRawat/diagnoses/:kdPenyakit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", ":noRawat", "diagnoses", ":kdPenyakit"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                },
+                {
+                  "key": "kdPenyakit",
+                  "value": "A09.9"
+                }
+              ]
+            },
+            "description": "Delete diagnosis from visit"
+          }
+        },
+        {
+          "name": "Search Diseases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/outpatients/diseases/search?q=diare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "outpatients", "diseases", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "diare"
+                }
+              ]
+            },
+            "description": "Search diseases/diagnoses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pharmacy",
+      "description": "Medication management",
+      "item": [
+        {
+          "name": "List Medications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List medications with pagination"
+          }
+        },
+        {
+          "name": "Create Medication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"MED001\",\n  \"nama\": \"Paracetamol 500mg\",\n  \"satuan\": \"Tablet\",\n  \"jenis\": \"Obat\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications"]
+            },
+            "description": "Create new medication"
+          }
+        },
+        {
+          "name": "Search Medications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/search?q=para",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "para"
+                }
+              ]
+            },
+            "description": "Search medications"
+          }
+        },
+        {
+          "name": "Get Medication",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/:kode",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", ":kode"],
+              "variable": [
+                {
+                  "key": "kode",
+                  "value": "MED001"
+                }
+              ]
+            },
+            "description": "Get medication details"
+          }
+        },
+        {
+          "name": "Update Medication",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Paracetamol 500mg Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/:kode",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", ":kode"],
+              "variable": [
+                {
+                  "key": "kode",
+                  "value": "MED001"
+                }
+              ]
+            },
+            "description": "Update medication"
+          }
+        },
+        {
+          "name": "Delete Medication",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/:kode",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", ":kode"],
+              "variable": [
+                {
+                  "key": "kode",
+                  "value": "MED001"
+                }
+              ]
+            },
+            "description": "Delete medication"
+          }
+        },
+        {
+          "name": "Get Medication Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/:noRawat/rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", ":noRawat", "rules"],
+              "variable": [
+                {
+                  "key": "noRawat",
+                  "value": "2024-01-001"
+                }
+              ]
+            },
+            "description": "Get medication rules for visit"
+          }
+        },
+        {
+          "name": "Get Medication Units",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", "units"]
+            },
+            "description": "Get medication units"
+          }
+        },
+        {
+          "name": "Get Medication Types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/types",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", "types"]
+            },
+            "description": "Get medication types"
+          }
+        },
+        {
+          "name": "Get Master Dosing Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/dosing-rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", "dosing-rules"]
+            },
+            "description": "Get master dosing rules"
+          }
+        },
+        {
+          "name": "Search Master Dosing Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medications/dosing-rules/search?q=dewasa",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medications", "dosing-rules", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "dewasa"
+                }
+              ]
+            },
+            "description": "Search master dosing rules"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Laboratory",
+      "description": "Lab request and result management",
+      "item": [
+        {
+          "name": "Lab Requests",
+          "item": [
+            {
+              "name": "List Lab Requests",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/requests?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "requests"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List lab requests"
+              }
+            },
+            {
+              "name": "Create Lab Request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_order\": \"\",\n  \"no_rawat\": \"2024-01-001\",\n  \"kd_jenis_prw\": \"LAB001\",\n  \"status\": \"pending\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/requests",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "requests"]
+                },
+                "description": "Create new lab request"
+              }
+            },
+            {
+              "name": "Get Lab Request",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/requests/:noOrder",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "requests", ":noOrder"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "LAB-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get lab request details"
+              }
+            },
+            {
+              "name": "Update Lab Request",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"processed\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/requests/:noOrder",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "requests", ":noOrder"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "LAB-2024-001"
+                    }
+                  ]
+                },
+                "description": "Update lab request"
+              }
+            },
+            {
+              "name": "Delete Lab Request",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/requests/:noOrder",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "requests", ":noOrder"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "LAB-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete lab request"
+              }
+            },
+            {
+              "name": "Add Lab Result",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_order\": \"LAB-2024-001\",\n  \"hasil\": \"Positive\",\n  \"nilai_normal\": \"Negative\",\n  \"keterangan\": \"Test result\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/requests/:noOrder/results",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "requests", ":noOrder", "results"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "LAB-2024-001"
+                    }
+                  ]
+                },
+                "description": "Add result to lab request"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lab Results",
+          "item": [
+            {
+              "name": "List Lab Results",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/results?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "results"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List lab results"
+              }
+            },
+            {
+              "name": "Update Lab Result Detail",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hasil\": \"Negative\",\n  \"keterangan\": \"Updated result\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/results/:noRawat/details",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "results", ":noRawat", "details"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Update lab result detail"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lab Services",
+          "item": [
+            {
+              "name": "Get Lab Service Types",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "services"]
+                },
+                "description": "Get lab service types"
+              }
+            },
+            {
+              "name": "Search Lab Service Types",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/lab/services/search?q=darah",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "lab", "services", "search"],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "darah"
+                    }
+                  ]
+                },
+                "description": "Search lab service types"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Radiology",
+      "description": "Radiology request and result management",
+      "item": [
+        {
+          "name": "Radiology Requests",
+          "item": [
+            {
+              "name": "List Radiology Requests",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/requests?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "requests"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List radiology requests"
+              }
+            },
+            {
+              "name": "Create Radiology Request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_order\": \"\",\n  \"no_rawat\": \"2024-01-001\",\n  \"kd_jenis_prw\": \"RAD001\",\n  \"status\": \"pending\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/requests",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "requests"]
+                },
+                "description": "Create new radiology request"
+              }
+            },
+            {
+              "name": "Get Radiology Request",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/requests/:noOrder",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "requests", ":noOrder"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "RAD-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get radiology request details"
+              }
+            },
+            {
+              "name": "Update Radiology Request",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"processed\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/requests/:noOrder",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "requests", ":noOrder"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "RAD-2024-001"
+                    }
+                  ]
+                },
+                "description": "Update radiology request"
+              }
+            },
+            {
+              "name": "Delete Radiology Request",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/requests/:noOrder",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "requests", ":noOrder"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "RAD-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete radiology request"
+              }
+            },
+            {
+              "name": "Add Radiology Result",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_order\": \"RAD-2024-001\",\n  \"hasil\": \"Normal findings\",\n  \"keterangan\": \"X-ray result\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/requests/:noOrder/results",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "requests", ":noOrder", "results"],
+                  "variable": [
+                    {
+                      "key": "noOrder",
+                      "value": "RAD-2024-001"
+                    }
+                  ]
+                },
+                "description": "Add result to radiology request"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Radiology Results",
+          "item": [
+            {
+              "name": "List Radiology Results",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/results?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "results"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List radiology results"
+              }
+            },
+            {
+              "name": "Get Radiology Results by Visit",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/results/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "results", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Get radiology results for visit"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Radiology Services",
+          "item": [
+            {
+              "name": "Get Radiology Service Types",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/services",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "services"]
+                },
+                "description": "Get radiology service types"
+              }
+            },
+            {
+              "name": "Search Radiology Service Types",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/radiology/services/search?q=x-ray",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "radiology", "services", "search"],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "x-ray"
+                    }
+                  ]
+                },
+                "description": "Search radiology service types"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Dashboard statistics and analytics",
+      "item": [
+        {
+          "name": "Get Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "stats"]
+            },
+            "description": "Get dashboard statistics"
+          }
+        },
+        {
+          "name": "Get Registration Trends",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/registrations?start_date=2024-01-01&end_date=2024-01-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "registrations"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2024-01-31"
+                }
+              ]
+            },
+            "description": "Get registration trends"
+          }
+        },
+        {
+          "name": "Get Patient Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/patients",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "patients"]
+            },
+            "description": "Get patient statistics"
+          }
+        },
+        {
+          "name": "Get Registrations by Poliklinik",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/polikliniks",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "polikliniks"]
+            },
+            "description": "Get registrations by poliklinik"
+          }
+        },
+        {
+          "name": "Get Registrations by Doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/doctors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "doctors"]
+            },
+            "description": "Get registrations by doctor"
+          }
+        },
+        {
+          "name": "Get Today's Registrations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/today",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "today"]
+            },
+            "description": "Get today's registrations"
+          }
+        },
+        {
+          "name": "Get Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "overview"]
+            },
+            "description": "Get dashboard overview"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BPJS",
+      "description": "BPJS integration (SEP, Referrals, PRB)",
+      "item": [
+        {
+          "name": "SEP",
+          "description": "Surat Eligibilitas Peserta",
+          "item": [
+            {
+              "name": "List SEPs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List SEP records"
+              }
+            },
+            {
+              "name": "Create SEP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_sep\": \"\",\n  \"no_rawat\": \"2024-01-001\",\n  \"no_rkm_medis\": \"000001\",\n  \"no_kartu\": \"0001234567890\",\n  \"tgl_sep\": \"2024-01-15\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep"]
+                },
+                "description": "Create new SEP"
+              }
+            },
+            {
+              "name": "Get SEP",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get SEP by number"
+              }
+            },
+            {
+              "name": "Update SEP",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tgl_sep\": \"2024-01-16\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Update SEP"
+              }
+            },
+            {
+              "name": "Delete SEP",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete SEP"
+              }
+            },
+            {
+              "name": "Restore SEP",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep/:noSep/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep", ":noSep", "restore"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Restore deleted SEP"
+              }
+            },
+            {
+              "name": "Get SEP Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep/:noSep/details",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep", ":noSep", "details"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get SEP with full details"
+              }
+            },
+            {
+              "name": "Get SEP by Visit",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/sep/visit/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "sep", "visit", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Get SEP by visit number"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referrals",
+          "description": "BPJS Referrals (Rujukan)",
+          "item": [
+            {
+              "name": "List Referrals",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/referrals?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "referrals"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List referrals"
+              }
+            },
+            {
+              "name": "Create Referral",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_rujukan\": \"\",\n  \"no_sep\": \"SEP-2024-001\",\n  \"kd_ppk\": \"PPK001\",\n  \"tgl_rujuk\": \"2024-01-15\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/referrals",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "referrals"]
+                },
+                "description": "Create referral"
+              }
+            },
+            {
+              "name": "Get Referral",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/referrals/:noRujukan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "referrals", ":noRujukan"],
+                  "variable": [
+                    {
+                      "key": "noRujukan",
+                      "value": "RUJ-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get referral by number"
+              }
+            },
+            {
+              "name": "Update Referral",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tgl_rujuk\": \"2024-01-16\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/referrals/:noRujukan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "referrals", ":noRujukan"],
+                  "variable": [
+                    {
+                      "key": "noRujukan",
+                      "value": "RUJ-2024-001"
+                    }
+                  ]
+                },
+                "description": "Update referral"
+              }
+            },
+            {
+              "name": "Delete Referral",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/referrals/:noRujukan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "referrals", ":noRujukan"],
+                  "variable": [
+                    {
+                      "key": "noRujukan",
+                      "value": "RUJ-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete referral"
+              }
+            },
+            {
+              "name": "Restore Referral",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/referrals/:noRujukan/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "referrals", ":noRujukan", "restore"],
+                  "variable": [
+                    {
+                      "key": "noRujukan",
+                      "value": "RUJ-2024-001"
+                    }
+                  ]
+                },
+                "description": "Restore deleted referral"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PRB",
+          "description": "BPJS PRB (Pemulihan Berkelanjutan)",
+          "item": [
+            {
+              "name": "List PRBs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List PRB records"
+              }
+            },
+            {
+              "name": "Create PRB",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_sep\": \"SEP-2024-001\",\n  \"no_rujukan\": \"RUJ-2024-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb"]
+                },
+                "description": "Create PRB"
+              }
+            },
+            {
+              "name": "Upsert PRB",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_sep\": \"SEP-2024-001\",\n  \"no_rujukan\": \"RUJ-2024-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb/upsert",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb", "upsert"]
+                },
+                "description": "Create or update PRB"
+              }
+            },
+            {
+              "name": "Get PRB",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get PRB by SEP number"
+              }
+            },
+            {
+              "name": "Update PRB",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_rujukan\": \"RUJ-2024-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Update PRB"
+              }
+            },
+            {
+              "name": "Delete PRB",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete PRB"
+              }
+            },
+            {
+              "name": "Restore PRB",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bpjs/prb/:noSep/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bpjs", "prb", ":noSep", "restore"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Restore deleted PRB"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "description": "Exam and operation booking",
+      "item": [
+        {
+          "name": "Exam Bookings",
+          "item": [
+            {
+              "name": "List Exam Bookings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List exam bookings"
+              }
+            },
+            {
+              "name": "Create Exam Booking",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_booking\": \"\",\n  \"no_rkm_medis\": \"000001\",\n  \"kd_poli\": \"POL001\",\n  \"tanggal\": \"2024-01-15\",\n  \"status\": \"pending\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams"]
+                },
+                "description": "Create exam booking"
+              }
+            },
+            {
+              "name": "Generate Booking Number",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams/generate-number",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams", "generate-number"]
+                },
+                "description": "Generate booking number"
+              }
+            },
+            {
+              "name": "Get Exam Booking",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams/:noBooking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams", ":noBooking"],
+                  "variable": [
+                    {
+                      "key": "noBooking",
+                      "value": "BOOK-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get exam booking details"
+              }
+            },
+            {
+              "name": "Update Exam Booking",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"confirmed\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams/:noBooking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams", ":noBooking"],
+                  "variable": [
+                    {
+                      "key": "noBooking",
+                      "value": "BOOK-2024-001"
+                    }
+                  ]
+                },
+                "description": "Update exam booking"
+              }
+            },
+            {
+              "name": "Delete Exam Booking",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams/:noBooking",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams", ":noBooking"],
+                  "variable": [
+                    {
+                      "key": "noBooking",
+                      "value": "BOOK-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete exam booking"
+              }
+            },
+            {
+              "name": "Accept Exam Booking",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams/:noBooking/accept",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams", ":noBooking", "accept"],
+                  "variable": [
+                    {
+                      "key": "noBooking",
+                      "value": "BOOK-2024-001"
+                    }
+                  ]
+                },
+                "description": "Accept exam booking"
+              }
+            },
+            {
+              "name": "Reject Exam Booking",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/bookings/exams/:noBooking/reject",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "bookings", "exams", ":noBooking", "reject"],
+                  "variable": [
+                    {
+                      "key": "noBooking",
+                      "value": "BOOK-2024-001"
+                    }
+                  ]
+                },
+                "description": "Reject exam booking"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inpatient",
+      "description": "Inpatient management (wards, rooms, admissions)",
+      "item": [
+        {
+          "name": "Wards",
+          "item": [
+            {
+              "name": "List Wards",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards"]
+                },
+                "description": "List all wards"
+              }
+            },
+            {
+              "name": "Create Ward",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kd_bangsal\": \"B001\",\n  \"nm_bangsal\": \"Ward A\",\n  \"status\": \"active\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards"]
+                },
+                "description": "Create new ward"
+              }
+            },
+            {
+              "name": "Get Ward",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards/:kdBangsal",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards", ":kdBangsal"],
+                  "variable": [
+                    {
+                      "key": "kdBangsal",
+                      "value": "B001"
+                    }
+                  ]
+                },
+                "description": "Get ward details"
+              }
+            },
+            {
+              "name": "Update Ward",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nm_bangsal\": \"Ward A Updated\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards/:kdBangsal",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards", ":kdBangsal"],
+                  "variable": [
+                    {
+                      "key": "kdBangsal",
+                      "value": "B001"
+                    }
+                  ]
+                },
+                "description": "Update ward"
+              }
+            },
+            {
+              "name": "Delete Ward",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards/:kdBangsal",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards", ":kdBangsal"],
+                  "variable": [
+                    {
+                      "key": "kdBangsal",
+                      "value": "B001"
+                    }
+                  ]
+                },
+                "description": "Delete ward"
+              }
+            },
+            {
+              "name": "List Rooms by Ward",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards/:kdBangsal/rooms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards", ":kdBangsal", "rooms"],
+                  "variable": [
+                    {
+                      "key": "kdBangsal",
+                      "value": "B001"
+                    }
+                  ]
+                },
+                "description": "Get rooms in ward"
+              }
+            },
+            {
+              "name": "Get Ward Stats",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/wards/:kdBangsal/stats",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "wards", ":kdBangsal", "stats"],
+                  "variable": [
+                    {
+                      "key": "kdBangsal",
+                      "value": "B001"
+                    }
+                  ]
+                },
+                "description": "Get ward statistics"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rooms",
+          "item": [
+            {
+              "name": "List All Rooms",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/rooms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "rooms"]
+                },
+                "description": "List all rooms"
+              }
+            },
+            {
+              "name": "List Available Rooms",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/rooms/available",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "rooms", "available"]
+                },
+                "description": "List available rooms"
+              }
+            },
+            {
+              "name": "Create Room",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kd_kamar\": \"K001\",\n  \"kd_bangsal\": \"B001\",\n  \"status\": \"available\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/rooms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "rooms"]
+                },
+                "description": "Create new room"
+              }
+            },
+            {
+              "name": "Get Room",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/rooms/:kdKamar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "rooms", ":kdKamar"],
+                  "variable": [
+                    {
+                      "key": "kdKamar",
+                      "value": "K001"
+                    }
+                  ]
+                },
+                "description": "Get room details"
+              }
+            },
+            {
+              "name": "Update Room",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"occupied\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/rooms/:kdKamar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "rooms", ":kdKamar"],
+                  "variable": [
+                    {
+                      "key": "kdKamar",
+                      "value": "K001"
+                    }
+                  ]
+                },
+                "description": "Update room"
+              }
+            },
+            {
+              "name": "Delete Room",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/rooms/:kdKamar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "rooms", ":kdKamar"],
+                  "variable": [
+                    {
+                      "key": "kdKamar",
+                      "value": "K001"
+                    }
+                  ]
+                },
+                "description": "Delete room"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admissions",
+          "item": [
+            {
+              "name": "List Admissions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List admissions"
+              }
+            },
+            {
+              "name": "List Active Admissions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions/active",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions", "active"]
+                },
+                "description": "List active (ongoing) admissions"
+              }
+            },
+            {
+              "name": "Admit Patient",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_rawat\": \"2024-01-001\",\n  \"no_rkm_medis\": \"000001\",\n  \"kd_bangsal\": \"B001\",\n  \"kd_kamar\": \"K001\",\n  \"tgl_masuk\": \"2024-01-15 10:00:00\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions"]
+                },
+                "description": "Admit patient to inpatient"
+              }
+            },
+            {
+              "name": "Get Admission",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Get admission details"
+              }
+            },
+            {
+              "name": "Discharge Patient",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tgl_keluar\": \"2024-01-18 14:00:00\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions/:noRawat/discharge",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions", ":noRawat", "discharge"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Discharge patient"
+              }
+            },
+            {
+              "name": "Get Admission Doctors",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions/:noRawat/doctors",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions", ":noRawat", "doctors"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Get doctors for admission"
+              }
+            },
+            {
+              "name": "Add Admission Doctor",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kd_dokter\": \"DOK001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions/:noRawat/doctors",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions", ":noRawat", "doctors"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Add doctor to admission"
+              }
+            },
+            {
+              "name": "Remove Admission Doctor",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admissions/:noRawat/doctors/:kdDokter",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "admissions", ":noRawat", "doctors", ":kdDokter"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    },
+                    {
+                      "key": "kdDokter",
+                      "value": "DOK001"
+                    }
+                  ]
+                },
+                "description": "Remove doctor from admission"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Billing",
+      "description": "Patient billing and payment management",
+      "item": [
+        {
+          "name": "Patient Debts (Piutang)",
+          "item": [
+            {
+              "name": "List Debts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/debts?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "debts"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List patient debts"
+              }
+            },
+            {
+              "name": "Create Debt",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_rawat\": \"2024-01-001\",\n  \"besar_piutang\": 500000,\n  \"keterangan\": \"Medical treatment\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/debts/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "debts", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Create debt for visit"
+              }
+            },
+            {
+              "name": "Get Debt",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/debts/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "debts", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Get debt details"
+              }
+            },
+            {
+              "name": "Update Debt",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"besar_piutang\": 600000,\n  \"keterangan\": \"Updated\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/debts/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "debts", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Update debt"
+              }
+            },
+            {
+              "name": "Delete Debt",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/debts/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "debts", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Delete debt"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "List Payments",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/payments?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "payments"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "List all payments"
+              }
+            },
+            {
+              "name": "Create Payment",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_rawat\": \"2024-01-001\",\n  \"besar_bayar\": 300000,\n  \"cara_bayar\": \"Cash\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "payments"]
+                },
+                "description": "Create payment"
+              }
+            },
+            {
+              "name": "Get Payment History",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/payments/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "payments", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Get payment history for visit"
+              }
+            },
+            {
+              "name": "Get Payment Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/payments/detail/:noBayar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "payments", "detail", ":noBayar"],
+                  "variable": [
+                    {
+                      "key": "noBayar",
+                      "value": "PAY-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get payment details"
+              }
+            },
+            {
+              "name": "Delete Payment",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/payments/:noBayar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "payments", ":noBayar"],
+                  "variable": [
+                    {
+                      "key": "noBayar",
+                      "value": "PAY-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete payment"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reports",
+          "item": [
+            {
+              "name": "Get Outstanding Debts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/outstanding",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "outstanding"]
+                },
+                "description": "Get all outstanding debts"
+              }
+            },
+            {
+              "name": "Calculate Outstanding for Visit",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/outstanding/:noRawat",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "outstanding", ":noRawat"],
+                  "variable": [
+                    {
+                      "key": "noRawat",
+                      "value": "2024-01-001"
+                    }
+                  ]
+                },
+                "description": "Calculate outstanding for specific visit"
+              }
+            },
+            {
+              "name": "Get Patient Total Debt",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/billing/patient-debt/:noRkmMedis",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "billing", "patient-debt", ":noRkmMedis"],
+                  "variable": [
+                    {
+                      "key": "noRkmMedis",
+                      "value": "000001"
+                    }
+                  ]
+                },
+                "description": "Calculate patient total debt"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Data",
+      "description": "Master data reference (diagnoses, procedures, etc.)",
+      "item": [
+        {
+          "name": "List Diagnoses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/master/diagnoses?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "master", "diagnoses"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List diagnoses (ICD codes)"
+          }
+        },
+        {
+          "name": "List Procedures",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/master/procedures?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "master", "procedures"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List procedures (ICD-9-CM)"
+          }
+        },
+        {
+          "name": "List Payers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/master/payers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "master", "payers"]
+            },
+            "description": "List payment methods/payers"
+          }
+        },
+        {
+          "name": "List Operating Rooms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/master/operating-rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "master", "operating-rooms"]
+            },
+            "description": "List operating rooms"
+          }
+        },
+        {
+          "name": "List Wards",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/master/wards",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "master", "wards"]
+            },
+            "description": "List wards (master data)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "File Uploads",
+      "description": "File upload and management",
+      "item": [
+        {
+          "name": "Upload File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/file.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/uploads",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "uploads"]
+            },
+            "description": "Upload a file"
+          }
+        },
+        {
+          "name": "Get File",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/uploads/:filename",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "uploads", ":filename"],
+              "variable": [
+                {
+                  "key": "filename",
+                  "value": "document.pdf"
+                }
+              ]
+            },
+            "description": "Get/download uploaded file"
+          }
+        },
+        {
+          "name": "Delete File",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/uploads/:filename",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "uploads", ":filename"],
+              "variable": [
+                {
+                  "key": "filename",
+                  "value": "document.pdf"
+                }
+              ]
+            },
+            "description": "Delete uploaded file"
+          }
+        },
+        {
+          "name": "Get File Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/uploads/:filename/info",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "uploads", ":filename", "info"],
+              "variable": [
+                {
+                  "key": "filename",
+                  "value": "document.pdf"
+                }
+              ]
+            },
+            "description": "Get file metadata"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modules",
+      "description": "Plugin modules (VClaim, JKN, SIRANAP, V19)",
+      "item": [
+        {
+          "name": "Dashboard Module",
+          "item": [
+            {
+              "name": "Get Widgets",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/dashboard/widgets",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "dashboard", "widgets"]
+                },
+                "description": "Get dashboard widgets"
+              }
+            },
+            {
+              "name": "Create Widget",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"chart\",\n  \"title\": \"Weekly Stats\",\n  \"config\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/dashboard/widgets",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "dashboard", "widgets"]
+                },
+                "description": "Create dashboard widget"
+              }
+            },
+            {
+              "name": "Get Widget",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/dashboard/widgets/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "dashboard", "widgets", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Get widget details"
+              }
+            },
+            {
+              "name": "Update Widget",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Updated Title\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/dashboard/widgets/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "dashboard", "widgets", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Update widget"
+              }
+            },
+            {
+              "name": "Delete Widget",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/dashboard/widgets/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "dashboard", "widgets", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Delete widget"
+              }
+            },
+            {
+              "name": "Get Quick Stats",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/dashboard/quick-stats",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "dashboard", "quick-stats"]
+                },
+                "description": "Get quick statistics"
+              }
+            }
+          ]
+        },
+        {
+          "name": "VClaim Module",
+          "description": "BPJS VClaim API integration",
+          "item": [
+            {
+              "name": "Get Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/vclaim/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "vclaim", "status"]
+                },
+                "description": "Get VClaim module status"
+              }
+            },
+            {
+              "name": "Get Peserta",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/vclaim/peserta/:noKartu",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "vclaim", "peserta", ":noKartu"],
+                  "variable": [
+                    {
+                      "key": "noKartu",
+                      "value": "0001234567890"
+                    }
+                  ]
+                },
+                "description": "Get BPJS participant info"
+              }
+            },
+            {
+              "name": "Get Rujukan",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/vclaim/rujukan/:noRujukan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "vclaim", "rujukan", ":noRujukan"],
+                  "variable": [
+                    {
+                      "key": "noRujukan",
+                      "value": "RUJ-2024-001"
+                    }
+                  ]
+                },
+                "description": "Get referral by number"
+              }
+            },
+            {
+              "name": "Get Rujukan by Kartu",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/vclaim/rujukan/kartu/:noKartu",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "vclaim", "rujukan", "kartu", ":noKartu"],
+                  "variable": [
+                    {
+                      "key": "noKartu",
+                      "value": "0001234567890"
+                    }
+                  ]
+                },
+                "description": "Get referral by card number"
+              }
+            },
+            {
+              "name": "Create SEP (VClaim)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noKartu\": \"0001234567890\",\n  \"tglSep\": \"2024-01-15\",\n  \"ppkPelayanan\": \"PPK001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/vclaim/sep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "vclaim", "sep"]
+                },
+                "description": "Create SEP via VClaim"
+              }
+            },
+            {
+              "name": "Delete SEP (VClaim)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/vclaim/sep/:noSep",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "vclaim", "sep", ":noSep"],
+                  "variable": [
+                    {
+                      "key": "noSep",
+                      "value": "SEP-2024-001"
+                    }
+                  ]
+                },
+                "description": "Delete SEP via VClaim"
+              }
+            }
+          ]
+        },
+        {
+          "name": "JKN Module",
+          "description": "JKN/Mobile JKN integration",
+          "item": [
+            {
+              "name": "Get Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/jkn/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "jkn", "status"]
+                },
+                "description": "Get JKN module status"
+              }
+            },
+            {
+              "name": "Add Antrean",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noAntrean\": \"\",\n  \"noRkmMedis\": \"000001\",\n  \"kdPoli\": \"POL001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/jkn/antrean",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "jkn", "antrean"]
+                },
+                "description": "Add queue number"
+              }
+            },
+            {
+              "name": "Cancel Antrean",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/jkn/antrean/:noAntrean",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "jkn", "antrean", ":noAntrean"],
+                  "variable": [
+                    {
+                      "key": "noAntrean",
+                      "value": "A001"
+                    }
+                  ]
+                },
+                "description": "Cancel queue"
+              }
+            },
+            {
+              "name": "Get Antrean Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/jkn/antrean/:noAntrean",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "jkn", "antrean", ":noAntrean"],
+                  "variable": [
+                    {
+                      "key": "noAntrean",
+                      "value": "A001"
+                    }
+                  ]
+                },
+                "description": "Get queue status"
+              }
+            },
+            {
+              "name": "Get Jadwal Dokter",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/jkn/jadwal-dokter",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "jkn", "jadwal-dokter"]
+                },
+                "description": "Get doctor schedule"
+              }
+            },
+            {
+              "name": "Get Ref List",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/jkn/ref/:type",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "jkn", "ref", ":type"],
+                  "variable": [
+                    {
+                      "key": "type",
+                      "value": "poli"
+                    }
+                  ]
+                },
+                "description": "Get reference list by type"
+              }
+            }
+          ]
+        },
+        {
+          "name": "SIRANAP Module",
+          "description": "Hospital bed availability",
+          "item": [
+            {
+              "name": "Get Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/siranap/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "siranap", "status"]
+                },
+                "description": "Get SIRANAP module status"
+              }
+            },
+            {
+              "name": "Get Bed Availability",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/siranap/beds",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "siranap", "beds"]
+                },
+                "description": "Get bed availability"
+              }
+            },
+            {
+              "name": "Get Bed Detail",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/siranap/beds/:kodeRS",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "siranap", "beds", ":kodeRS"],
+                  "variable": [
+                    {
+                      "key": "kodeRS",
+                      "value": "RS001"
+                    }
+                  ]
+                },
+                "description": "Get bed detail for hospital"
+              }
+            },
+            {
+              "name": "Get Hospital List",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/siranap/hospitals",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "siranap", "hospitals"]
+                },
+                "description": "Get list of hospitals"
+              }
+            },
+            {
+              "name": "Get Rujukan List",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/siranap/rujukan",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "siranap", "rujukan"]
+                },
+                "description": "Get referral list"
+              }
+            },
+            {
+              "name": "Update Bed Availability",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"available\": 10,\n  \"total\": 20\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/siranap/beds",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "siranap", "beds"]
+                },
+                "description": "Update bed availability"
+              }
+            }
+          ]
+        },
+        {
+          "name": "V19 Legacy Module",
+          "description": "Legacy system migration",
+          "item": [
+            {
+              "name": "Get Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "status"]
+                },
+                "description": "Get V19 module status"
+              }
+            },
+            {
+              "name": "Get Migration Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/migration-status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "migration-status"]
+                },
+                "description": "Get migration status"
+              }
+            },
+            {
+              "name": "Start Migration",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/migration/start",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "migration", "start"]
+                },
+                "description": "Start legacy data migration"
+              }
+            },
+            {
+              "name": "Get Field Mappings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/mappings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "mappings"]
+                },
+                "description": "Get field mappings"
+              }
+            },
+            {
+              "name": "Validate Legacy Data",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/validate/:table",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "validate", ":table"],
+                  "variable": [
+                    {
+                      "key": "table",
+                      "value": "patients"
+                    }
+                  ]
+                },
+                "description": "Validate legacy data for table"
+              }
+            },
+            {
+              "name": "Export Legacy Data",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/export/:table",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "export", ":table"],
+                  "variable": [
+                    {
+                      "key": "table",
+                      "value": "patients"
+                    }
+                  ]
+                },
+                "description": "Export legacy data"
+              }
+            },
+            {
+              "name": "Get Compatibility Report",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/compatibility",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "compatibility"]
+                },
+                "description": "Get compatibility report"
+              }
+            },
+            {
+              "name": "Get System Info",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/modules/v19/system-info",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "modules", "v19", "system-info"]
+                },
+                "description": "Get legacy system information"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WebSocket",
+      "description": "WebSocket real-time communication",
+      "item": [
+        {
+          "name": "Connect WebSocket",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "ws://localhost:8080/ws?token={{token}}",
+              "host": ["localhost:8080"],
+              "path": ["ws"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Connect to WebSocket endpoint. Token required in query string."
+          }
+        }
+      ]
+    }
+  ]
+}

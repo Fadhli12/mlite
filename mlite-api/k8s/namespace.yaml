@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlite
+  labels:
+    name: mlite
+    app.kubernetes.io/name: mlite
+    app.kubernetes.io/component: namespace

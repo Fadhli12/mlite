@@ -50,6 +50,22 @@ frontend-react/dist
 frontend-react/node_modules/*
 frontend-react/dist/*
 
+# Agent and tool directories
+.omc/
+.opencode/
+.sisyphus/
+.specify/
+
+# Generated documentation
+AGENTS.md
+plugins/AGENTS.md
+systems/AGENTS.md
+systems/lib/AGENTS.md
+
+# mlite-api (separate repo)
+mlite-api/
+specs/
+
 #docker/
 docker/mysql*
 docker/orthanc/orthanc-db/*
